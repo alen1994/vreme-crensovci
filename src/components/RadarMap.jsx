@@ -45,8 +45,11 @@ export default function RadarMap({ theme }) {
     if (!L.Browser.mobile) L.control.zoom({ position: "topright" }).addTo(map.current);
     map.current.on("click", () => map.current.scrollWheelZoom.enable());
 
-    L.circleMarker(CRENSOVCI, { radius: 7, color: "#fff", weight: 2, fillColor: "#0ea5e9", fillOpacity: 1 })
-      .bindTooltip("Črenšovci", { permanent: true, direction: "top", className: "pin" })
+    L.marker(CRENSOVCI, {
+      icon: L.divIcon({ className: "pin-wrap", html: '<span class="pin-dot"></span>', iconSize: [14, 14], iconAnchor: [7, 7] }),
+      keyboard: false,
+    })
+      .bindTooltip("Črenšovci", { permanent: true, direction: "right", offset: [8, 0], className: "pin" })
       .addTo(map.current);
 
     fetch("/slovenia.geojson")
