@@ -245,5 +245,9 @@ footer { margin-top: 28px; text-align: center; }
   .temp { font-size: 4.5rem; }
   .grid { grid-template-columns: repeat(2, 1fr); }
   .radar-bar { gap: 10px; padding: 10px; }
+  .tabrow { flex-direction: column; overflow: visible; gap: 8px; }
+  .tabrow .tabs { display: flex; width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .tabrow .tabs::-webkit-scrollbar { display: none; }
+  .tabrow .tabs button { flex: 1 0 auto; padding: 10px 14px; font-size: 0.9rem; }
   .radar-time { min-width: 72px; }
 }
