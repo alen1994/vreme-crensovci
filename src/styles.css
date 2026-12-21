@@ -152,6 +152,7 @@ a { color: var(--link); }
 .fc:hover { transform: translateY(-3px); background: var(--tile-hover); }
 .fc strong { font-size: 1.7rem; font-weight: 600; }
 .fc-icon { font-size: 2rem; line-height: 1.2; }
+.rain { color: var(--accent); font-size: 0.85rem; font-weight: 600; }
 
 /* opozorila */
 .warnings { display: grid; gap: 10px; margin-top: 20px; }

@@ -86,7 +86,7 @@ function Card({ title, note, children }) {
   );
 }
 
-const dayLabel = (f) => `${f.day?.slice(0, 3)} ${f.valid?.split(" ")[0].split(".").slice(0, 2).join(".")}.`;
+const dayLabel = (f) => new Date(f.validUtc).toLocaleDateString("sl-SI", { weekday: "short", day: "numeric", month: "numeric" });
 
 const RANGES = {
   next: { label: "Naslednjih 24 ur", metrics: [["temp", "Temperatura"], ["rain", "Padavine"], ["wind", "Veter"]], note: "Vir: ARSO, postaja Lendava.", rainText: "v naslednjih 24 urah", noRain: "V naslednjih 24 urah ni pričakovanih padavin" },
@@ -334,7 +334,7 @@ export default function App() {
       {(hourly?.length > 1 || history?.length > 1) && <TimelineCard hourly={hourly} history={history} />}
 
       {data?.forecast?.length > 0 && (
-        <Card title="Napoved za Pomurje">
+        <Card title="Napoved za 10 dni" note="Vir: ARSO, lokacija Lendava. Drsi levo in desno za nadaljnje dni.">
           <div className="forecast">
             {data.forecast.map((f) => (
               <div className="fc" key={f.validUtc}>
@@ -343,6 +343,7 @@ export default function App() {
                 <strong>{fmt(f.tmax ?? f.temp, "°")}</strong>
                 <span className="muted">min {fmt(f.tmin, "°")}</span>
                 <span>{f.text ?? ""}</span>
+                {f.rain > 0 && <span className="rain">{fmt(f.rain, " mm")}</span>}
                 <span className="muted"><Wind dir={f.windDir} kmh={f.windKmh} /></span>
               </div>
             ))}

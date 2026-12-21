@@ -2,10 +2,8 @@ import { XMLParser } from "fast-xml-parser";
 
 const BASE = "https://meteo.arso.gov.si/uploads/probase/www";
 const OBS_URL = `${BASE}/observ/surface/text/sl/observationAms_LENDAVA_latest.xml`;
-const FC_URL = `${BASE}/fproduct/text/sl/forecast_si_latest.xml`;
 // ARSO nima lokacije Črenšovci; Lendava je najbližja.
 const HOURLY_URL = "https://vreme.arso.gov.si/api/1.0/location/?location=Lendava";
-const REGION_ID = "SI_POMURSKA_";
 const LAT = 46.5497;
 const LON = 16.2886;
 
@@ -43,21 +41,20 @@ async function loadCurrent() {
   };
 }
 
+// Dnevna napoved za 10 dni (ARSO, lokacija Lendava).
 async function loadDaily() {
-  const xml = await loadXml(FC_URL);
-  return list(xml.data.metData)
-    .filter((m) => m.domain_meteosiId === REGION_ID)
-    .map((m) => ({
-      validUtc: m.valid_UTC,
-      day: m.valid_day,
-      valid: m.valid,
-      icon: m["nn_icon-wwsyn_icon"] || m.nn_icon || null,
-      text: m.wwsyn_longText || m.nn_shortText || null,
-      temp: num(m.t),
-      tmin: num(m.tnsyn),
-      tmax: num(m.txsyn),
-      windDir: m.dd_shortText || null,
-      windKmh: num(m.ff_val_kmh),
+  const json = await (await get(HOURLY_URL)).json();
+  return json.forecast24h.features[0].properties.days
+    .flatMap((d) => d.timeline)
+    .map((e) => ({
+      validUtc: e.valid,
+      icon: e.clouds_icon_wwsyn_icon || null,
+      text: e.clouds_shortText_wwsyn_shortText || e.clouds_shortText || null,
+      tmin: num(e.tnsyn),
+      tmax: num(e.txsyn),
+      windDir: e.dd_shortText || null,
+      windKmh: num(e.ff_val),
+      rain: num(e.tp_24h_acc),
     }));
 }
 
