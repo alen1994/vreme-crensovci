@@ -195,6 +195,7 @@ a { color: var(--link); }
 .chip.yellow { background: rgba(234, 179, 8, 0.25); border-color: rgba(234, 179, 8, 0.5); }
 .chip.red { background: rgba(220, 38, 38, 0.25); border-color: rgba(220, 38, 38, 0.5); }
 .chip.blue { background: rgba(56, 189, 248, 0.22); border-color: rgba(56, 189, 248, 0.5); }
+.chip.gray { background: var(--tile); border-color: var(--card-border); color: var(--muted); font-weight: 500; }
 
 /* skelet */
 .skel {

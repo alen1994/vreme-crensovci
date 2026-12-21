@@ -237,23 +237,22 @@ function Skeleton() {
   );
 }
 
-function snowOutlook(hourly) {
-  const snowy = (hourly ?? []).filter((h) => ["snow", "sleet"].includes(kindFor(h.icon).precip) || (h.snow ?? 0) > 0);
-  if (!snowy.length) return null;
-  return { from: snowy[0].time, total: snowy.reduce((s, h) => s + (h.snow ?? 0), 0) };
-}
-
-function Outlook({ storm, hourly }) {
+function Outlook({ storm, snow }) {
+  if (!storm && !snow) return null;
   const level = stormLevel(storm);
-  const snow = snowOutlook(hourly);
-  if (!level && !snow) return null;
+  const sameDay = snow?.from && new Date(snow.from).toDateString() === new Date().toDateString();
+  const when = snow?.from && `${sameDay ? "" : new Date(snow.from).toLocaleDateString("sl-SI", { weekday: "long" }) + " "}od ${clock(snow.from)}`;
   return (
     <div className="chips">
-      {level > 0 && (
-        <span className={`chip ${level === 2 ? "red" : "yellow"}`}>⚡ {STORM_LABELS[level]} · okoli {clock(storm.peakTime)}</span>
+      {storm && (
+        <span className={`chip ${level === 2 ? "red" : level === 1 ? "yellow" : "gray"}`}>
+          ⚡ {level === 0 ? "Brez neviht (24 ur)" : `${STORM_LABELS[level]} · okoli ${clock(storm.peakTime)}`}
+        </span>
       )}
       {snow && (
-        <span className="chip blue">❄️ Možen sneg · od {clock(snow.from)}{snow.total > 0 ? ` · ${fmt(Math.round(snow.total * 10) / 10, " cm")}` : ""}</span>
+        <span className={`chip ${snow.from ? "blue" : "gray"}`}>
+          ❄️ {snow.from ? `Možen sneg · ${when}${snow.total > 0 ? ` · ${fmt(Math.round(snow.total * 10) / 10, " cm")}` : ""}` : "Sneg ni napovedan (5 dni)"}
+        </span>
       )}
     </div>
   );
@@ -288,7 +287,7 @@ export default function App() {
       {!data && !error && <Skeleton />}
 
       <Warnings items={data?.warnings} />
-      <Outlook storm={data?.storm} hourly={hourly} />
+      <Outlook storm={data?.storm} snow={data?.snow} />
 
       {c && (
         <section className="card hero">

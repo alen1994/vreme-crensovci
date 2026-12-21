@@ -121,6 +121,20 @@ async function loadStorm() {
   return { maxLpi: Math.max(...hours.map((p) => p.lpi)), maxCape: Math.max(...hours.map((p) => p.cape)), peakTime: peak.time };
 }
 
+// Prvi sneg v ARSO 3-urni napovedi za naslednjih 5 dni.
+async function loadSnow() {
+  const json = await (await get(HOURLY_URL)).json();
+  const from = Date.now() - 3 * 3600 * 1000;
+  const until = Date.now() + 5 * 86400 * 1000;
+  const snowy = json.forecast3h.features[0].properties.days
+    .flatMap((d) => d.timeline)
+    .filter((e) => {
+      const t = new Date(e.valid).getTime();
+      return t >= from && t <= until && (/SN/.test(e.clouds_icon_wwsyn_icon ?? "") || num(e.sn_acc) > 0);
+    });
+  return { from: snowy[0]?.valid ?? null, total: snowy.reduce((s, e) => s + (num(e.sn_acc) ?? 0), 0) };
+}
+
 const WARNING_TYPES = ["wind", "rain", "TS", "snow", "ice", "Tx", "Tn", "forestFire", "avalanche"];
 const warningUrl = (t) => `${BASE}/warning/text/sl/warning_${t}_SLOVENIA_NORTH-EAST_latest_CAP.xml`;
 
@@ -144,8 +158,8 @@ async function loadWarnings() {
 }
 
 export default async function handler(req, res) {
-  const names = ["current", "forecast", "hourly", "history", "warnings", "air", "storm"];
-  const results = await Promise.allSettled([loadCurrent(), loadDaily(), loadHourly(), loadHistory(), loadWarnings(), loadAir(), loadStorm()]);
+  const names = ["current", "forecast", "hourly", "history", "warnings", "air", "storm", "snow"];
+  const results = await Promise.allSettled([loadCurrent(), loadDaily(), loadHourly(), loadHistory(), loadWarnings(), loadAir(), loadStorm(), loadSnow()]);
   const out = Object.fromEntries(names.map((n, i) => [n, results[i].status === "fulfilled" ? results[i].value : null]));
 
   if (results.every((r) => r.status === "rejected")) {
