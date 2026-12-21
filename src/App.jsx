@@ -3,12 +3,13 @@ import Card from "./components/Card.jsx";
 import CurrentCard from "./components/CurrentCard.jsx";
 import ForecastCard from "./components/ForecastCard.jsx";
 import Header from "./components/Header.jsx";
+import HistoryCard from "./components/HistoryCard.jsx";
+import HourlyCard from "./components/HourlyCard.jsx";
 import Outlook from "./components/Outlook.jsx";
 import RadarMap from "./components/RadarMap.jsx";
 import Skeleton from "./components/Skeleton.jsx";
 import Summary from "./components/Summary.jsx";
 import SunMoonCard from "./components/SunMoonCard.jsx";
-import TimelineCard from "./components/TimelineCard.jsx";
 import Warnings from "./components/Warnings.jsx";
 import useTheme from "./hooks/useTheme.js";
 import useWeather from "./hooks/useWeather.js";
@@ -32,13 +33,15 @@ export default function App() {
 
       {current && <CurrentCard current={current} />}
 
+      <HourlyCard hourly={hourly} />
+
       <ForecastCard forecast={forecast} detail={detail} text={text} />
 
       <Card title="Radarska slika padavin">
         <RadarMap theme={theme} />
       </Card>
 
-      <TimelineCard hourly={hourly} history={history} />
+      <HistoryCard history={history} />
 
       <div className="pair">
         {current && <SunMoonCard current={current} />}

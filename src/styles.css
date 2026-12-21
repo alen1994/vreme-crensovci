@@ -158,6 +158,9 @@ button.fc { font: inherit; color: inherit; cursor: pointer; }
 .day-detail h3 { margin: 0 0 8px; font-size: 1.1rem; color: var(--text); }
 .cap::first-letter { text-transform: uppercase; }
 .day-text { margin: 0 0 12px; line-height: 1.55; }
+.hours { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(68px, 1fr); gap: 6px; overflow-x: auto; margin-top: 12px; padding-bottom: 6px; }
+.hour { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px; border-radius: 14px; background: var(--tile); font-size: 0.85rem; white-space: nowrap; }
+.hour strong { font-size: 1.1rem; }
 .fc-icon { font-size: 2rem; line-height: 1.2; }
 .rain { color: var(--accent); font-size: 0.85rem; font-weight: 600; }
 

@@ -64,12 +64,18 @@ async function loadDaily() {
 async function loadHourly() {
   const json = await (await get(HOURLY_URL)).json();
   const from = Date.now() - 60 * 60 * 1000;
-  return json.forecast1h.features[0].properties.days
-    .flatMap((d) => d.timeline)
-    .filter((e) => new Date(e.valid).getTime() >= from)
-    .slice(0, 25)
+  const until = Date.now() + 6 * 86400 * 1000;
+  const series = (key) =>
+    json[key].features[0].properties.days
+      .flatMap((d) => d.timeline)
+      .filter((e) => new Date(e.valid).getTime() >= from && new Date(e.valid).getTime() <= until);
+  // Prvi ~34 ur po 1 uro, naprej do 6 dni po 3 ure.
+  const fine = series("forecast1h");
+  const lastFine = new Date(fine.at(-1)?.valid ?? 0).getTime();
+  return [...fine, ...series("forecast3h").filter((e) => new Date(e.valid).getTime() > lastFine)]
     .map((e) => ({
       time: e.valid,
+      step: num(e.interval) / 60,
       temp: num(e.t),
       rain: num(e.tp_acc),
       snow: num(e.sn_acc),
