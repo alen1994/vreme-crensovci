@@ -237,6 +237,28 @@ function Skeleton() {
   );
 }
 
+function snowOutlook(hourly) {
+  const snowy = (hourly ?? []).filter((h) => ["snow", "sleet"].includes(kindFor(h.icon).precip) || (h.snow ?? 0) > 0);
+  if (!snowy.length) return null;
+  return { from: snowy[0].time, total: snowy.reduce((s, h) => s + (h.snow ?? 0), 0) };
+}
+
+function Outlook({ storm, hourly }) {
+  const level = stormLevel(storm);
+  const snow = snowOutlook(hourly);
+  if (!level && !snow) return null;
+  return (
+    <div className="chips">
+      {level > 0 && (
+        <span className={`chip ${level === 2 ? "red" : "yellow"}`}>⚡ {STORM_LABELS[level]} · okoli {clock(storm.peakTime)}</span>
+      )}
+      {snow && (
+        <span className="chip blue">❄️ Možen sneg · od {clock(snow.from)}{snow.total > 0 ? ` · ${fmt(Math.round(snow.total * 10) / 10, " cm")}` : ""}</span>
+      )}
+    </div>
+  );
+}
+
 export default function App() {
   const { data, error } = useWeather();
   const [theme, toggleTheme] = useTheme();
@@ -251,7 +273,7 @@ export default function App() {
           <h1>Vreme Črenšovci</h1>
           {c && (
             <p className="muted">
-              Postaja {c.station} · posodobljeno{" "}
+              Postaja {c.station} · meritev ob{" "}
               {new Date(c.updated).toLocaleTimeString("sl-SI", { hour: "2-digit", minute: "2-digit" })}
             </p>
           )}
@@ -266,6 +288,7 @@ export default function App() {
       {!data && !error && <Skeleton />}
 
       <Warnings items={data?.warnings} />
+      <Outlook storm={data?.storm} hourly={hourly} />
 
       {c && (
         <section className="card hero">
@@ -287,9 +310,6 @@ export default function App() {
       {(hourly?.length > 1 || history?.length > 1) && <TimelineCard hourly={hourly} history={history} />}
 
       <Card title="Radarska slika padavin">
-        {stormLevel(data?.storm) > 0 && (
-          <p className="storm-pill">⚡ {STORM_LABELS[stormLevel(data.storm)]} (okoli {clock(data.storm.peakTime)})</p>
-        )}
         <RadarMap theme={theme} />
       </Card>
 

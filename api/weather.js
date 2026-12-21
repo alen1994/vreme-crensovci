@@ -72,6 +72,7 @@ async function loadHourly() {
       time: e.valid,
       temp: num(e.t),
       rain: num(e.tp_acc),
+      snow: num(e.sn_acc),
       windKmh: num(e.ff_val),
       windDir: e.dd_shortText || null,
       humidity: num(e.rh),
