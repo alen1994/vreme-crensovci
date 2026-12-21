@@ -153,7 +153,7 @@ a { color: var(--link); }
 .fc strong { font-size: 1.7rem; font-weight: 600; }
 button.fc { font: inherit; color: inherit; cursor: pointer; }
 .fc.on { border-color: var(--accent); background: var(--tile-hover); box-shadow: 0 0 0 1px var(--accent); }
-.forecast { margin-bottom: 4px; }
+.forecast { padding: 6px 3px 8px; margin: -6px -3px 0; }
 .day-detail { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--card-border); }
 .day-detail h3 { margin: 0 0 8px; font-size: 1.1rem; color: var(--text); }
 .cap::first-letter { text-transform: uppercase; }
