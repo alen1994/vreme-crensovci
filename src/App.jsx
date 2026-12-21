@@ -237,6 +237,26 @@ function Skeleton() {
   );
 }
 
+const windWord = (kmh) => (kmh < 10 ? "šibek veter" : kmh < 25 ? "zmeren veter" : kmh < 40 ? "močan veter" : "zelo močan veter");
+
+function Summary({ hourly, forecast }) {
+  if (!hourly?.length) return null;
+  const temps = hourly.map((h) => h.temp).filter((t) => t !== null);
+  const rain = hourly.reduce((s, h) => s + (h.rain ?? 0), 0);
+  const wind = Math.max(...hourly.map((h) => h.windKmh ?? 0));
+  const parts = [
+    forecast?.[0]?.text,
+    temps.length && `${Math.round(Math.min(...temps))}° do ${Math.round(Math.max(...temps))}°`,
+    rain > 0 ? `padavine do ${fmt(Math.round(rain * 10) / 10, " mm")}` : "brez padavin",
+    windWord(wind),
+  ].filter(Boolean);
+  return (
+    <p className="summary-line">
+      <strong>Naslednjih 24 ur:</strong> {parts.join(", ")}.
+    </p>
+  );
+}
+
 function Outlook({ storm, snow }) {
   if (!storm && !snow) return null;
   const level = stormLevel(storm);
@@ -287,6 +307,7 @@ export default function App() {
       {!data && !error && <Skeleton />}
 
       <Warnings items={data?.warnings} />
+      <Summary hourly={hourly} forecast={data?.forecast} />
       <Outlook storm={data?.storm} snow={data?.snow} />
 
       {c && (
@@ -306,11 +327,11 @@ export default function App() {
         </section>
       )}
 
-      {(hourly?.length > 1 || history?.length > 1) && <TimelineCard hourly={hourly} history={history} />}
-
       <Card title="Radarska slika padavin">
         <RadarMap theme={theme} />
       </Card>
+
+      {(hourly?.length > 1 || history?.length > 1) && <TimelineCard hourly={hourly} history={history} />}
 
       {data?.forecast?.length > 0 && (
         <Card title="Napoved za Pomurje">
