@@ -8,6 +8,8 @@ const LAT = 46.5497;
 const LON = 16.2886;
 
 const parser = new XMLParser({ parseTagValue: false });
+const textParser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: "@_", parseTagValue: false });
+const TEXT_URL = `${BASE}/fproduct/text/sl/fcast_si_text.xml`;
 
 async function get(url) {
   const res = await fetch(url);
@@ -45,9 +47,10 @@ async function loadCurrent() {
 async function loadDaily() {
   const json = await (await get(HOURLY_URL)).json();
   return json.forecast24h.features[0].properties.days
-    .flatMap((d) => d.timeline)
+    .flatMap((d) => d.timeline.map((e) => ({ ...e, date: d.date })))
     .map((e) => ({
       validUtc: e.valid,
+      date: e.date,
       icon: e.clouds_icon_wwsyn_icon || null,
       text: e.clouds_shortText_wwsyn_shortText || e.clouds_shortText || null,
       tmin: num(e.tnsyn),
@@ -132,6 +135,37 @@ async function loadSnow() {
   return { from: snowy[0]?.valid ?? null, total: snowy.reduce((s, e) => s + (num(e.sn_acc) ?? 0), 0) };
 }
 
+// Tri-urna napoved po dnevih za podrobnosti izbranega dne.
+async function loadDetail() {
+  const json = await (await get(HOURLY_URL)).json();
+  return json.forecast3h.features[0].properties.days.map((d) => ({
+    date: d.date,
+    points: d.timeline.map((e) => ({
+      time: e.valid,
+      temp: num(e.t),
+      rain: num(e.tp_acc),
+      windKmh: num(e.ff_val),
+      humidity: num(e.rh),
+      icon: e.clouds_icon_wwsyn_icon || null,
+    })),
+  }));
+}
+
+// Besedilna napoved dežurnega prognostika za Slovenijo.
+async function loadText() {
+  const { article } = textParser.parse(await (await get(TEXT_URL)).text());
+  const sections = list(article.section);
+  const paras = (id) =>
+    list(sections.find((s) => s["@_id"] === id)?.para).map((p) => String(p).replace(/\s+/g, " ").trim());
+  return {
+    issued: String(article.articleinfo?.pubdate ?? "").replace(/\s+/g, " ").trim() || null,
+    summary: paras("fcast_summary_SLOVENIA_d1-d2")[0] ?? null,
+    today: paras("fcast_SLOVENIA_d1")[0] ?? null,
+    tomorrow: paras("fcast_SLOVENIA_d2")[0] ?? null,
+    outlook: paras("fcast_SLOVENIA_d3-d5"),
+  };
+}
+
 const WARNING_TYPES = ["wind", "rain", "TS", "snow", "ice", "Tx", "Tn", "forestFire", "avalanche"];
 const warningUrl = (t) => `${BASE}/warning/text/sl/warning_${t}_SLOVENIA_NORTH-EAST_latest_CAP.xml`;
 
@@ -155,8 +189,8 @@ async function loadWarnings() {
 }
 
 export default async function handler(req, res) {
-  const names = ["current", "forecast", "hourly", "history", "warnings", "air", "storm", "snow"];
-  const results = await Promise.allSettled([loadCurrent(), loadDaily(), loadHourly(), loadHistory(), loadWarnings(), loadAir(), loadStorm(), loadSnow()]);
+  const names = ["current", "forecast", "hourly", "history", "warnings", "air", "storm", "snow", "text", "detail"];
+  const results = await Promise.allSettled([loadCurrent(), loadDaily(), loadHourly(), loadHistory(), loadWarnings(), loadAir(), loadStorm(), loadSnow(), loadText(), loadDetail()]);
   const out = Object.fromEntries(names.map((n, i) => [n, results[i].status === "fulfilled" ? results[i].value : null]));
 
   if (results.every((r) => r.status === "rejected")) {
