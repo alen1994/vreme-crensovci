@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { fmtNum } from "./format.js";
+import { fmtNum } from "../lib/format.js";
 import { iconUrl } from "./WeatherIcon.jsx";
 
 function useWidth() {
