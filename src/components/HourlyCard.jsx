@@ -9,7 +9,7 @@ import { WeatherIcon, kindFor } from "./WeatherIcon.jsx";
 const METRICS = [["temp", "Temperatura"], ["pop", "Možnost dežja"], ["rain", "Količina padavin"], ["wind", "Veter"]];
 
 const CAPTIONS = {
-  pop: "Kolikšna je možnost, da bo v tej uri deževalo ali sneglo (odstotki).",
+  pop: "Kolikšna je možnost, da bo v tej uri deževalo ali snežilo (odstotki).",
   rain: "Koliko padavin je napovedanih v posamezni uri (milimetri; 1 mm je 1 liter na m²).",
 };
 
