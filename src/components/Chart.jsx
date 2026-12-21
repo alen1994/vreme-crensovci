@@ -16,7 +16,7 @@ function useWidth() {
 const hour = (iso) => new Date(iso).toLocaleTimeString("sl-SI", { hour: "2-digit", minute: "2-digit" });
 
 // points: [{ time, y, rain?, icon? }]
-export default function Chart({ points, unit = "", height = 180, variant = "line" }) {
+export default function Chart({ points, unit = "", height = 180, variant = "line", maxValue }) {
   const [ref, w] = useWidth();
   const gid = useId();
   const n = points.length;
@@ -32,7 +32,7 @@ export default function Chart({ points, unit = "", height = 180, variant = "line
   const ys = points.map((p) => p.y);
   let min = Math.min(...ys);
   let max = Math.max(...ys);
-  if (asBars) { min = 0; max = Math.max(1, max * 1.2); }
+  if (asBars) { min = 0; max = maxValue ?? Math.max(1, max * 1.2); }
   else if (max - min < 2) { max += 1; min -= 1; }
 
   const x = (i) => px + (i / (n - 1)) * (w - 2 * px);
@@ -48,6 +48,13 @@ export default function Chart({ points, unit = "", height = 180, variant = "line
   const iconStep = Math.max(1, Math.round(n / (w < 460 ? 6 : 12)));
   const barW = Math.max(3, (w - 2 * px) / n - 4);
   const fmt = (v) => fmtNum(v, unit);
+
+  // Vrednosti ob točkah: dovolj narazen, brez prekrivanja z najvišjo/najnižjo oznako.
+  const dx = (w - 2 * px) / (n - 1);
+  const valStep = Math.max(1, Math.ceil(46 / dx));
+  const short = unit.startsWith(" ") ? (unit.trim() === "%" ? "%" : "") : unit;
+  const showVal = (i) =>
+    i % valStep === 0 && Math.abs(i - iMax) * dx >= 40 && (asBars || Math.abs(i - iMin) * dx >= 40) && (!asBars || ys[i] > 0);
 
   return (
     <div ref={ref} className="chart">
@@ -88,6 +95,10 @@ export default function Chart({ points, unit = "", height = 180, variant = "line
             <text x={Math.min(Math.max(x(i), 22), w - 22)} y={y(ys[i]) + (i === iMax ? -9 : 17)} textAnchor="middle" className="chart-val">{fmt(ys[i])}</text>
           </g>
         )))}
+
+        {points.map((p, i) => showVal(i) && (
+          <text key={`v${i}`} x={x(i)} y={y(p.y) - (asBars ? 6 : 9)} textAnchor="middle" className="chart-num">{fmtNum(p.y, short)}</text>
+        ))}
 
         {points.map((p, i) => (
           <circle key={`h${i}`} cx={x(i)} cy={y(p.y)} r="9" fill="transparent">

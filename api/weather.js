@@ -172,6 +172,24 @@ async function loadText() {
   };
 }
 
+// Verjetnost padavin (model Open-Meteo): zemljevid ura (UTC) -> %.
+async function loadPop() {
+  const url =
+    `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}` +
+    "&hourly=precipitation_probability&forecast_days=7&timezone=UTC";
+  const h = (await (await get(url)).json()).hourly;
+  return Object.fromEntries(h.time.map((t, i) => [t.slice(0, 13), h.precipitation_probability[i]]));
+}
+
+// Za korak prevzame najvišjo verjetnost v oknu, ki se konča ob času točke.
+function withProbability(hourly, pop) {
+  return hourly.map((p) => {
+    const end = new Date(p.time).getTime();
+    const values = Array.from({ length: Math.max(1, p.step) }, (_, i) => pop[new Date(end - i * 3600 * 1000).toISOString().slice(0, 13)]).filter((v) => v != null);
+    return { ...p, pop: values.length ? Math.max(...values) : null };
+  });
+}
+
 const WARNING_TYPES = ["wind", "rain", "TS", "snow", "ice", "Tx", "Tn", "forestFire", "avalanche"];
 const warningUrl = (t) => `${BASE}/warning/text/sl/warning_${t}_SLOVENIA_NORTH-EAST_latest_CAP.xml`;
 
@@ -195,9 +213,12 @@ async function loadWarnings() {
 }
 
 export default async function handler(req, res) {
-  const names = ["current", "forecast", "hourly", "history", "warnings", "air", "storm", "snow", "text", "detail"];
-  const results = await Promise.allSettled([loadCurrent(), loadDaily(), loadHourly(), loadHistory(), loadWarnings(), loadAir(), loadStorm(), loadSnow(), loadText(), loadDetail()]);
+  const names = ["current", "forecast", "hourly", "history", "warnings", "air", "storm", "snow", "text", "detail", "pop"];
+  const results = await Promise.allSettled([loadCurrent(), loadDaily(), loadHourly(), loadHistory(), loadWarnings(), loadAir(), loadStorm(), loadSnow(), loadText(), loadDetail(), loadPop()]);
   const out = Object.fromEntries(names.map((n, i) => [n, results[i].status === "fulfilled" ? results[i].value : null]));
+
+  if (out.hourly && out.pop) out.hourly = withProbability(out.hourly, out.pop);
+  delete out.pop;
 
   if (results.every((r) => r.status === "rejected")) {
     return res.status(502).json({ error: results[0].reason?.message ?? "ARSO ni dosegljiv" });

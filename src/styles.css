@@ -129,6 +129,7 @@ a { color: var(--link); }
 .chart-line { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 .chart-dot { fill: var(--accent); stroke: var(--bg); stroke-width: 2; }
 .chart-val { fill: var(--text); font-size: 12px; font-weight: 600; }
+.chart-num { fill: var(--text); font-size: 11px; font-weight: 500; opacity: 0.85; }
 .chart-axis { fill: var(--muted); font-size: 11px; }
 .chart-rain { fill: #3b82f6; opacity: 0.55; }
 .chart-bar { fill: #3b82f6; opacity: 0.9; }
@@ -161,6 +162,8 @@ button.fc { font: inherit; color: inherit; cursor: pointer; }
 .hours { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(68px, 1fr); gap: 6px; overflow-x: auto; margin-top: 12px; padding-bottom: 6px; }
 .hour { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px; border-radius: 14px; background: var(--tile); font-size: 0.85rem; white-space: nowrap; }
 .hour strong { font-size: 1.1rem; }
+.caption { margin: 0 0 8px; }
+.hours + .caption { margin: 8px 0 0; }
 .fc-icon { font-size: 2rem; line-height: 1.2; }
 .rain { color: var(--accent); font-size: 0.85rem; font-weight: 600; }
 
@@ -177,8 +180,10 @@ button.fc { font: inherit; color: inherit; cursor: pointer; }
 .warn.lvl3 { background: linear-gradient(90deg, rgba(249,115,22,0.5), rgba(249,115,22,0.14)); }
 .warn.lvl4 { background: linear-gradient(90deg, rgba(220,38,38,0.55), rgba(220,38,38,0.16)); }
 
-.tabrow { display: flex; flex-wrap: wrap; gap: 8px 12px; margin-bottom: 12px; }
-.tabrow .tabs { margin-bottom: 0; }
+.tabrow { display: flex; flex-wrap: nowrap; gap: 8px; margin-bottom: 12px; overflow-x: auto; scrollbar-width: none; justify-content: space-between; }
+.tabrow::-webkit-scrollbar { display: none; }
+.tabrow .tabs { flex: none; margin-bottom: 0; }
+.tabrow .tabs button { padding: 6px 11px; font-size: 0.82rem; white-space: nowrap; }
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; }
 .pair > :only-child { grid-column: 1 / -1; }
 

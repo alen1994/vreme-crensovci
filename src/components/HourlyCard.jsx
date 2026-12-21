@@ -6,7 +6,12 @@ import Chart from "./Chart.jsx";
 import Tabs from "./Tabs.jsx";
 import { WeatherIcon, kindFor } from "./WeatherIcon.jsx";
 
-const METRICS = [["temp", "Temperatura"], ["rain", "Padavine"], ["wind", "Veter"]];
+const METRICS = [["temp", "Temperatura"], ["pop", "Možnost dežja"], ["rain", "Količina padavin"], ["wind", "Veter"]];
+
+const CAPTIONS = {
+  pop: "Kolikšna je možnost, da bo v tej uri deževalo ali sneglo (odstotki).",
+  rain: "Koliko padavin je napovedanih v posamezni uri (milimetri; 1 mm je 1 liter na m²).",
+};
 
 const dayKey = (iso) => new Date(iso).toLocaleDateString("sv-SE");
 
@@ -49,15 +54,17 @@ export default function HourlyCard({ hourly }) {
   const charts = {
     temp: <Chart unit="°" height={230} points={pts.map((p) => ({ time: p.time, y: p.temp, icon: kindFor(p.icon) }))} />,
     rain: <Chart variant="bars" unit=" mm" height={210} points={pts.map((p) => ({ time: p.time, y: p.rain ?? 0 }))} />,
+    pop: <Chart variant="bars" unit=" %" height={210} maxValue={100} points={pts.map((p) => ({ time: p.time, y: p.pop ?? 0 }))} />,
     wind: <Chart unit=" km/h" height={210} points={pts.map((p) => ({ time: p.time, y: p.windKmh ?? 0 }))} />,
   };
 
   return (
-    <Card title="Vreme po urah" note="Vir: ARSO, lokacija Lendava. Prvi dnevi so po urah, kasnejši po 3 ure.">
+    <Card title="Vreme po urah" note="Vir: ARSO, lokacija Lendava; verjetnost padavin je modelska ocena Open-Meteo. Prvi dnevi so po urah, kasnejši po 3 ure.">
       <div className="tabrow">
         <Tabs items={days.map((d) => [d.key, dayLabel(d.key)])} value={day.key} onChange={setSelDay} />
         <Tabs items={METRICS} value={metric} onChange={setMetric} />
       </div>
+      {CAPTIONS[metric] && <p className="muted caption">{CAPTIONS[metric]}</p>}
       {charts[metric]}
       <div className="hours">
         {pts.map((p) => (
@@ -65,11 +72,13 @@ export default function HourlyCard({ hourly }) {
             <span className="muted">{clock(p.time)}</span>
             <WeatherIcon kind={kindFor(p.icon)} size={40} />
             <strong>{fmt(p.temp, "°")}</strong>
-            <span className="rain">{p.rain > 0 ? fmt(p.rain, " mm") : "\u00a0"}</span>
+            <span className="rain">{p.pop > 0 ? `${p.pop} %` : "\u00a0"}</span>
+            <span className="muted">{p.rain > 0 ? fmt(p.rain, " mm") : "\u00a0"}</span>
             <span className="muted">{fmt(p.windKmh, " km/h")}</span>
           </div>
         ))}
       </div>
+      <p className="muted caption">Pod temperaturo: možnost padavin (%), količina padavin (mm) in veter.</p>
     </Card>
   );
 }
