@@ -89,7 +89,7 @@ export default function RadarMap({ theme }) {
   useEffect(() => {
     layers.current.forEach((l) => l.remove());
     layers.current = frames.map((f) =>
-      L.tileLayer(`${host}${f.path}/256/{z}/{x}/{y}/2/1_1.png`, { opacity: 0, maxNativeZoom: 7, maxZoom: 12, zIndex: 5 }).addTo(map.current)
+      L.tileLayer(`${host}${f.path}/256/{z}/{x}/{y}/2/1_1.png`, { opacity: 0, maxNativeZoom: 7, maxZoom: 12, zIndex: 5, className: "radar-frame" }).addTo(map.current)
     );
   }, [frames, host]);
 
@@ -97,11 +97,13 @@ export default function RadarMap({ theme }) {
     layers.current.forEach((l, i) => l.setOpacity(i === idx ? 0.72 : 0));
   }, [idx, frames]);
 
+  // Daljša pavza pri "zdaj" in na zadnjem posnetku napovedi.
   useEffect(() => {
     if (!playing || frames.length === 0) return;
-    const id = setInterval(() => setIdx((i) => (i + 1) % frames.length), 700);
-    return () => clearInterval(id);
-  }, [playing, frames]);
+    const hold = idx === pastCount - 1 || idx === frames.length - 1;
+    const id = setTimeout(() => setIdx((i) => (i + 1) % frames.length), hold ? 1600 : 600);
+    return () => clearTimeout(id);
+  }, [playing, frames, idx, pastCount]);
 
   const scrub = (e) => {
     const r = seg.current.getBoundingClientRect();
